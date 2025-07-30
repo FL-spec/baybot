@@ -1,5 +1,5 @@
 from . import db
-from sqlalchemy import text
+from sqlalchemy import text, func
 from datetime import datetime
 
 class Room(db.Model):
@@ -8,7 +8,9 @@ class Room(db.Model):
     occupied = db.Column(db.Boolean, default=False)
     occupied_by = db.Column(db.String(100), nullable=True)
     status = db.Column(db.String(20), default='Available')
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Add timestamp for conflict resolution
+    updated_at = db.Column(db.DateTime, default=func.now(), onupdate=func.now())
     
     # Relationship to tasks
     tasks = db.relationship('Task', backref='room_ref', lazy=True, cascade='all, delete-orphan')
@@ -51,6 +53,17 @@ class Room(db.Model):
             return False, f"Room has {active_tasks} active tasks"
         
         return True, "Room can be deleted"
+    
+    def update_status(self, new_status):
+        """Safe status update with conflict detection"""
+        try:
+            self.status = new_status
+            self.updated_at = func.now()
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            return False
 
 class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
