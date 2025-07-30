@@ -30,7 +30,7 @@
         <tbody>
             {% if tasks %}
                 {% for task in tasks %}
-                <tr class="{% if task.status == 'Completed' %}completed-task{% elif task.status == 'Pending' %}pending-task{% endif %}">
+                <tr class="{% if task.status == 'Completed' %}completed-task{% elif task.status == 'Pending' %}pending-task{% elif task.status == 'In Progress' %}in-progress-task{% endif %}">
                     <td>{{ task.id }}</td>
                     <td>{{ task.description }}</td>
                     <td>
@@ -39,7 +39,27 @@
                             <small class="room-status">({{ task.room_ref.status }})</small>
                         {% endif %}
                     </td>
-                    <td>{{ task.assigned_to or '<em>Unassigned</em>' }}</td>
+                    <td>
+                        {% if task.assigned_to %}
+                            <strong>{{ task.assigned_to }}</strong>
+                            {% if task.status != 'Completed' %}
+                                <br>
+                                <a href="{{ url_for('main.unassign_task', task_id=task.id) }}" 
+                                   class="button-small button-warning"
+                                   onclick="return confirm('Are you sure you want to unassign this task?')"
+                                   title="Unassign staff">Unassign</a>
+                            {% endif %}
+                        {% else %}
+                            <em>Unassigned</em>
+                            {% if task.status != 'Completed' %}
+                                <br>
+                                <form method="POST" action="{{ url_for('main.assign_task', task_id=task.id) }}" style="display: inline-block; margin-top: 5px;">
+                                    <input type="text" name="assigned_to" placeholder="Staff name" required style="width: 100px; padding: 2px 5px; font-size: 0.8rem;">
+                                    <button type="submit" class="button-small button-primary">Assign</button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    </td>
                     <td>
                         <span class="status status-{{ task.status.lower().replace(' ', '-') }}">
                             {{ task.status }}
@@ -82,7 +102,8 @@
                 <li>✓ Tasks can only be assigned to existing rooms</li>
                 <li>✓ Task description is required (max 255 characters)</li>
                 <li>✓ Duplicate tasks for the same room are prevented</li>
-                <li>✓ Staff assignment is optional</li>
+                <li>✓ Assigning staff automatically sets status to "In Progress"</li>
+                <li>✓ Staff assignment is optional - can be assigned later</li>
             </ul>
         </div>
         
@@ -127,7 +148,11 @@
                        name="assigned_to" 
                        maxlength="100"
                        placeholder="Enter staff member name or leave empty">
-                <small class="form-help">Task can be assigned later if left empty</small>
+                <small class="form-help">
+                    <strong>Auto-Status:</strong> 
+                    Assigning staff will automatically set status to "In Progress". 
+                    Leave empty for "Pending" status.
+                </small>
             </div>
             
             <div class="form-actions">

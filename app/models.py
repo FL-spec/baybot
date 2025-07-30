@@ -65,10 +65,29 @@ class Task(db.Model):
         self.description = description
         self.room_number = room_number
         self.assigned_to = assigned_to
-        self.status = status
+        # Auto-set status based on assignment
+        if assigned_to and assigned_to.strip():
+            self.status = 'In Progress'
+        else:
+            self.status = status
 
     def __repr__(self):
         return f'<Task {self.id} - {self.description} - {self.status}>'
+    
+    def assign_staff(self, staff_member):
+        """Assign staff to task and update status"""
+        if staff_member and staff_member.strip():
+            self.assigned_to = staff_member.strip()
+            if self.status == 'Pending':
+                self.status = 'In Progress'
+            return True
+        return False
+    
+    def unassign_staff(self):
+        """Remove staff assignment and set back to pending if in progress"""
+        if self.status == 'In Progress':
+            self.status = 'Pending'
+        self.assigned_to = None
     
     @staticmethod
     def validate_task_data(description, room_number, assigned_to=None):

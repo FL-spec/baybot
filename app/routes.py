@@ -98,18 +98,20 @@ def manage_tasks():
             flash(f'A similar task already exists for room {room_number}!', 'error')
             return redirect(url_for('main.manage_tasks'))
         
-        # Create new task - only call strip() on validated non-None values
+        # Create new task - status will be auto-set based on assignment
         new_task = Task(
             description=task_description.strip() if task_description else '', 
             room_number=room_number.strip() if room_number else '', 
-            assigned_to=staff_member.strip() if staff_member and staff_member.strip() else None,
-            status='Pending'
+            assigned_to=staff_member.strip() if staff_member and staff_member.strip() else None
         )
         
         try:
             db.session.add(new_task)
             db.session.commit()
-            flash('Task added successfully!', 'success')
+            if new_task.assigned_to:
+                flash(f'Task added and assigned to {new_task.assigned_to}! Status: In Progress', 'success')
+            else:
+                flash('Task added successfully! Status: Pending', 'success')
         except Exception as e:
             db.session.rollback()
             flash(f'Error adding task: {str(e)}', 'error')
@@ -123,6 +125,56 @@ def manage_tasks():
     except Exception as e:
         flash(f'Error loading tasks: {str(e)}', 'error')
         return render_template('tasks.html', tasks=[], rooms=[])
+
+# Add new route for assigning staff to existing tasks
+@main.route('/tasks/assign/<int:task_id>', methods=['POST'])
+def assign_task(task_id):
+    from app.models import Task
+    
+    task = Task.query.get_or_404(task_id)
+    staff_member = request.form.get('assigned_to')
+    
+    if not staff_member or not staff_member.strip():
+        flash('Staff member name is required!', 'error')
+        return redirect(url_for('main.manage_tasks'))
+    
+    if task.status == 'Completed':
+        flash('Cannot assign staff to completed tasks!', 'error')
+        return redirect(url_for('main.manage_tasks'))
+    
+    try:
+        if task.assign_staff(staff_member):
+            db.session.commit()
+            flash(f'Task assigned to {staff_member} and status changed to In Progress!', 'success')
+        else:
+            flash('Error assigning staff to task!', 'error')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error assigning task: {str(e)}', 'error')
+    
+    return redirect(url_for('main.manage_tasks'))
+
+# Add new route for unassigning staff
+@main.route('/tasks/unassign/<int:task_id>')
+def unassign_task(task_id):
+    from app.models import Task
+    
+    task = Task.query.get_or_404(task_id)
+    
+    if task.status == 'Completed':
+        flash('Cannot unassign staff from completed tasks!', 'error')
+        return redirect(url_for('main.manage_tasks'))
+    
+    try:
+        old_staff = task.assigned_to
+        task.unassign_staff()
+        db.session.commit()
+        flash(f'Task unassigned from {old_staff} and status changed to Pending!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error unassigning task: {str(e)}', 'error')
+    
+    return redirect(url_for('main.manage_tasks'))
 
 @main.route('/tasks/complete/<int:task_id>')
 def complete_task(task_id):
