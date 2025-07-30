@@ -36,6 +36,10 @@ def create_app(config_name=None):
     if config_name == 'development':
         with app.app_context():
             from .models import Task, Room
-            db.create_all()
+            try:
+                db.create_all()
+                print("Development database tables created!")
+            except Exception as e:
+                print(f"Failed to create development tables: {e}")
 
     return app

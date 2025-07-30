@@ -1,8 +1,13 @@
 import os
 from app import create_app
 
-# Railway automatically detects the environment
-app = create_app()
+# Determine which config to use
+if os.environ.get('RAILWAY_ENVIRONMENT_NAME'):
+    app = create_app('railway')
+elif os.environ.get('FLASK_ENV') == 'production':
+    app = create_app('production')
+else:
+    app = create_app('development')
 
 if __name__ == '__main__':
     # Railway provides PORT environment variable

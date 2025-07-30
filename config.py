@@ -2,23 +2,32 @@ import os
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'a_default_secret_key'
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///hotel_manager.db'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     DEBUG = True
 
 class DevelopmentConfig(Config):
     DEBUG = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///hotel_manager.db'
 
 class ProductionConfig(Config):
     DEBUG = False
     SECRET_KEY = os.environ.get('SECRET_KEY')
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///hotel_manager_prod.db'
 
-class RailwayConfig(ProductionConfig):
-    # Railway-specific configuration
+class RailwayConfig(Config):
     DEBUG = False
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'railway-production-key'
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
+    
+    # Railway PostgreSQL database
+    database_url = os.environ.get('DATABASE_URL')
+    if database_url:
+        # Handle both postgres:// and postgresql:// schemes
+        if database_url.startswith('postgres:'):
+            database_url = database_url.replace('postgres:', 'postgresql:', 1)
+        SQLALCHEMY_DATABASE_URI = database_url
+    else:
+        # Fallback to SQLite if no DATABASE_URL is provided
+        SQLALCHEMY_DATABASE_URI = 'sqlite:///railway_hotel_manager.db'
     
     # Railway environment info
     RAILWAY_ENVIRONMENT = os.environ.get('RAILWAY_ENVIRONMENT_NAME', 'production')
