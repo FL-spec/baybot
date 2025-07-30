@@ -18,18 +18,35 @@
     <div class="dashboard">
         <div class="card">
             <h3>Tasks Summary</h3>
-            <p>Total Tasks: {{ tasks|length }}</p>
-            <p>Pending: {{ tasks|selectattr("status", "equalto", "Pending")|list|length }}</p>
-            <p>Completed: {{ tasks|selectattr("status", "equalto", "Completed")|list|length }}</p>
+            <p>Total Tasks: {{ stats.total_tasks or 0 }}</p>
+            <p>Pending: {{ stats.pending_tasks or 0 }}</p>
+            <p>In Progress: {{ stats.in_progress_tasks or 0 }}</p>
+            <p>Completed: {{ stats.completed_tasks or 0 }}</p>
         </div>
         
         <div class="card">
             <h3>Rooms Summary</h3>
-            <p>Total Rooms: {{ rooms|length }}</p>
-            <p>Occupied: {{ rooms|selectattr("occupied", "equalto", true)|list|length }}</p>
-            <p>Available: {{ rooms|selectattr("occupied", "equalto", false)|list|length }}</p>
+            <p>Total Rooms: {{ stats.total_rooms or 0 }}</p>
+            <p>Occupied: {{ stats.occupied_rooms or 0 }}</p>
+            <p>Available: {{ stats.available_rooms or 0 }}</p>
+            <p>Maintenance: {{ stats.maintenance_rooms or 0 }}</p>
+            <p>Cleaning: {{ stats.cleaning_rooms or 0 }}</p>
         </div>
     </div>
+    
+    {% if alerts.rooms_with_pending_tasks %}
+    <div class="alerts">
+        <h3>⚠️ Alerts</h3>
+        <div class="alert alert-warning">
+            <strong>Rooms with pending tasks:</strong>
+            <ul>
+                {% for item in alerts.rooms_with_pending_tasks %}
+                <li>Room {{ item.room.number }} has {{ item.pending_tasks }} pending task(s)</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
     
     <h3>Recent Tasks</h3>
     <table class="table">

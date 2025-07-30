@@ -44,17 +44,13 @@ def initialize_database(app):
             print("This might be normal if tables already exist.")
 
 def main():
-    print("Starting Flask app with cloud database...")
+    print("Starting Flask app with local SQLite database...")
     
-    # Create app with cloud database configuration
-    app = create_app('cloud_db')
+    # Force development configuration for local testing
+    app = create_app('development')
     
-    # Check if database URL is available
-    database_url = os.environ.get('DATABASE_URL')
-    if database_url:
-        print("✓ Using cloud PostgreSQL database")
-    else:
-        print("⚠️  No DATABASE_URL found, using SQLite fallback")
+    # Check database configuration
+    print("✓ Using SQLite database for local development")
     
     # Initialize database
     initialize_database(app)
