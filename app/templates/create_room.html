@@ -14,21 +14,78 @@
         {% endif %}
     {% endwith %}
     
-    <form method="POST">
-        <div>
-            <label for="room_number">Room Number:</label>
-            <input type="text" id="room_number" name="room_number" required>
+    <form method="POST" class="create-room-form">
+        <div class="form-instructions">
+            <h4>Room Creation Guidelines</h4>
+            <ul>
+                <li>Room numbers must be unique across the hotel</li>
+                <li>Use only letters, numbers, hyphens and underscores</li>
+                <li>Maximum 10 characters for room numbers</li>
+                <li>Set initial status based on current room condition</li>
+            </ul>
         </div>
-        <div>
-            <label for="status">Status:</label>
-            <select id="status" name="status">
-                <option value="Available">Available</option>
-                <option value="Occupied">Occupied</option>
-                <option value="Maintenance">Maintenance</option>
-                <option value="Cleaning">Cleaning</option>
-            </select>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="room_number">Room Number: <span class="required">*</span></label>
+                <input type="text" id="room_number" name="room_number" required 
+                       placeholder="e.g., 101, A-12, VIP_1" maxlength="10"
+                       pattern="[A-Za-z0-9\-_]+" title="Letters, numbers, hyphens and underscores only">
+                <small class="form-help">Unique identifier for the room (required)</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="status">Initial Status:</label>
+                <select id="status" name="status" class="status-select">
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Cleaning">Cleaning</option>
+                </select>
+                <small class="form-help">Current condition of the room</small>
+            </div>
         </div>
-        <button type="submit" class="button">Create Room</button>
+        
+        <div id="occupiedFields" class="form-group hidden">
+            <label for="occupied_by">Guest Name:</label>
+            <input type="text" id="occupied_by" name="occupied_by" 
+                   placeholder="Enter guest name if room is occupied">
+            <small class="form-help">Only required if status is "Occupied"</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">
+                <i class="icon">✚</i> Create Room
+            </button>
+            <a href="{{ url_for('main.rooms_info') }}" class="button button-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
 </div>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('status');
+    const occupiedFields = document.getElementById('occupiedFields');
+    
+    function toggleOccupiedFields() {
+        if (statusSelect.value === 'Occupied') {
+            occupiedFields.classList.remove('hidden');
+            document.getElementById('occupied_by').setAttribute('required', 'required');
+        } else {
+            occupiedFields.classList.add('hidden');
+            document.getElementById('occupied_by').removeAttribute('required');
+        }
+    }
+    
+    // Initial state
+    toggleOccupiedFields();
+    
+    // Event listener
+    statusSelect.addEventListener('change', toggleOccupiedFields);
+});
+</script>
+{% endblock %}
 {% endblock %}

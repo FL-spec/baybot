@@ -3,25 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional hotel management dashboard for efficient task and room management">
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <title>{% block title %}Hotel Manager Dashboard{% endblock %}</title>
 </head>
 <body>
     <header>
-        <h1>Hotel Manager Dashboard</h1>
-        <nav>
-            <ul>
-                <li><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
-                <li><a href="{{ url_for('main.manage_tasks') }}">Tasks</a></li>
-                <li><a href="{{ url_for('main.rooms_info') }}">Rooms</a></li>
-            </ul>
-        </nav>
+        <div class="header-container">
+            <h1>Hotel Manager Dashboard</h1>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' else '' }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('main.manage_tasks') }}" class="{{ 'active' if request.endpoint == 'main.manage_tasks' else '' }}">Tasks</a></li>
+                    <li><a href="{{ url_for('main.rooms_info') }}" class="{{ 'active' if request.endpoint == 'main.rooms_info' else '' }}">Rooms</a></li>
+                </ul>
+            </nav>
+        </div>
     </header>
+    
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+    
     <main>
         {% block content %}{% endblock %}
     </main>
+    
     <footer>
-        <p>&copy; 2025 Hotel Management System</p>
+        <div class="footer-container">
+            <p>&copy; 2025 Hotel Management System</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Support</a>
+            </div>
+        </div>
     </footer>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

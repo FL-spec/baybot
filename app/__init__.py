@@ -15,18 +15,21 @@ def create_app(config_name=None):
                 static_folder='../static',
                 template_folder='templates')
     
-    # Determine configuration
+    # Determine configuration - all use Railway cloud database
     if config_name is None:
         if os.environ.get('RAILWAY_ENVIRONMENT_NAME'):
             config_name = 'railway'
-        elif os.environ.get('DATABASE_URL') and os.environ.get('FLASK_ENV') != 'development':
-            config_name = 'cloud_db'  # Use cloud database configuration
         elif os.environ.get('FLASK_ENV') == 'production':
             config_name = 'production'
         else:
             config_name = 'development'
     
     print(f"Using configuration: {config_name}")
+    
+    # Verify DATABASE_URL is available
+    database_url = os.environ.get('DATABASE_URL')
+    if not database_url:
+        raise ValueError("DATABASE_URL environment variable is required. All configurations use Railway cloud database.")
     
     # Load configuration
     from config import config

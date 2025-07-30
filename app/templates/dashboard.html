@@ -15,65 +15,169 @@
         {% endif %}
     {% endwith %}
     
-    <div class="dashboard">
-        <div class="card">
-            <h3>Tasks Summary</h3>
-            <p>Total Tasks: {{ stats.total_tasks or 0 }}</p>
-            <p>Pending: {{ stats.pending_tasks or 0 }}</p>
-            <p>In Progress: {{ stats.in_progress_tasks or 0 }}</p>
-            <p>Completed: {{ stats.completed_tasks or 0 }}</p>
+    <div class="dashboard-summary">
+        <div class="dashboard-header">
+            <div class="dashboard-title">
+                <h3>Overview</h3>
+                <p class="dashboard-subtitle">Today's hotel status at a glance</p>
+            </div>
+            <div class="dashboard-actions">
+                <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary data-action">
+                    <i class="icon">✚</i> New Task
+                </a>
+                <a href="{{ url_for('main.create_room') }}" class="button button-secondary data-action">
+                    <i class="icon">🏨</i> Add Room
+                </a>
+            </div>
         </div>
         
-        <div class="card">
-            <h3>Rooms Summary</h3>
-            <p>Total Rooms: {{ stats.total_rooms or 0 }}</p>
-            <p>Occupied: {{ stats.occupied_rooms or 0 }}</p>
-            <p>Available: {{ stats.available_rooms or 0 }}</p>
-            <p>Maintenance: {{ stats.maintenance_rooms or 0 }}</p>
-            <p>Cleaning: {{ stats.cleaning_rooms or 0 }}</p>
+        <div class="dashboard-stats">
+            <div class="stats-cards">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">🏨</div>
+                    <div class="stat-info">
+                        <h4>Total Rooms</h4>
+                        <div class="stat-value">{{ stats.total_rooms or 0 }}</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">🔑</div>
+                    <div class="stat-info">
+                        <h4>Occupied</h4>
+                        <div class="stat-value">{{ stats.occupied_rooms or 0 }}</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">✓</div>
+                    <div class="stat-info">
+                        <h4>Available</h4>
+                        <div class="stat-value">{{ stats.available_rooms or 0 }}</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">🔧</div>
+                    <div class="stat-info">
+                        <h4>Maintenance</h4>
+                        <div class="stat-value">{{ stats.maintenance_rooms or 0 }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-card">
+                    <h4>Task Status Distribution</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="task-status-chart" data-stats="{{ stats|tojson }}"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: #ed8936;"></span>
+                            <span>Pending ({{ stats.pending_tasks or 0 }})</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: #3182ce;"></span>
+                            <span>In Progress ({{ stats.in_progress_tasks or 0 }})</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: #38a169;"></span>
+                            <span>Completed ({{ stats.completed_tasks or 0 }})</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h4>Room Status Distribution</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="room-status-chart" data-stats="{{ stats|tojson }}"></canvas>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     
     {% if alerts.rooms_with_pending_tasks %}
-    <div class="alerts">
-        <h3>⚠️ Alerts</h3>
+    <div class="alerts-section">
+        <h3>⚠️ Attention Required</h3>
         <div class="alert alert-warning">
-            <strong>Rooms with pending tasks:</strong>
-            <ul>
+            <h4>Rooms with Pending Tasks</h4>
+            <div class="alert-items">
                 {% for item in alerts.rooms_with_pending_tasks %}
-                <li>Room {{ item.room.number }} has {{ item.pending_tasks }} pending task(s)</li>
+                <div class="alert-item">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <span class="room-number">Room {{ item.room.number }}</span> has 
+                        <span class="pending-count">{{ item.pending_tasks }}</span> pending task(s)
+                    </div>
+                    <a href="{{ url_for('main.manage_tasks') }}" class="alert-action">View Tasks</a>
+                </div>
                 {% endfor %}
-            </ul>
+            </div>
         </div>
     </div>
     {% endif %}
     
-    <h3>Recent Tasks</h3>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Task ID</th>
-                <th>Description</th>
-                <th>Room Number</th>
-                <th>Assigned Staff</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for task in tasks[:5] %}
-            <tr>
-                <td>{{ task.id }}</td>
-                <td>{{ task.description }}</td>
-                <td>{{ task.room_number }}</td>
-                <td>{{ task.assigned_to or 'Unassigned' }}</td>
-                <td>
-                    <span class="status-badge status-{{ task.status.lower().replace(' ', '-') }}">
-                        {{ task.status }}
-                    </span>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="recent-activity">
+        <div class="section-header">
+            <h3>Recent Tasks</h3>
+            <a href="{{ url_for('main.manage_tasks') }}" class="view-all">View All Tasks</a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Description</th>
+                        <th>Room</th>
+                        <th>Staff</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks[:5] %}
+                    <tr class="task-row status-{{ task.status.lower().replace(' ', '-') }}">
+                        <td class="task-id">#{{ task.id }}</td>
+                        <td class="task-description">{{ task.description }}</td>
+                        <td class="task-room">{{ task.room_number }}</td>
+                        <td class="task-staff">{{ task.assigned_to or 'Unassigned' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ task.status.lower().replace(' ', '-') }}">
+                                {{ task.status }}
+                            </span>
+                        </td>
+                        <td class="task-actions">
+                            {% if task.status != 'Completed' %}
+                            <a href="{{ url_for('main.complete_task', task_id=task.id) }}" 
+                               class="button button-small button-success data-action">
+                                Complete
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% if not tasks %}
+                    <tr>
+                        <td colspan="6" class="no-data">
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <p>No tasks found</p>
+                                <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary">Create Task</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
 {% endblock %}

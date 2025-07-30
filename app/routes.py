@@ -143,9 +143,14 @@ def assign_task(task_id):
         return redirect(url_for('main.manage_tasks'))
     
     try:
+        old_status = task.status
         if task.assign_staff(staff_member):
             db.session.commit()
-            flash(f'Task assigned to {staff_member} and status changed to In Progress!', 'success')
+            # Only show one comprehensive message
+            if old_status == 'Pending':
+                flash(f'Task assigned to {staff_member} and status changed to In Progress!', 'success')
+            else:
+                flash(f'Task reassigned to {staff_member}!', 'success')
         else:
             flash('Error assigning staff to task!', 'error')
     except Exception as e:

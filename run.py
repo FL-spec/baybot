@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local development script with cloud database
+Local development script with Railway cloud database
 """
 import os
 from app import create_app, db
@@ -26,11 +26,14 @@ def initialize_database(app):
             
             # Create some sample rooms if none exist
             if room_count == 0:
+                print("Creating sample rooms...")
                 sample_rooms = [
                     Room(number="101", status="Available"),
                     Room(number="102", status="Available"),
                     Room(number="201", status="Available"),
                     Room(number="202", status="Occupied", occupied=True, occupied_by="John Doe"),
+                    Room(number="301", status="Maintenance"),
+                    Room(number="302", status="Cleaning"),
                 ]
                 
                 for room in sample_rooms:
@@ -41,16 +44,28 @@ def initialize_database(app):
                 
         except Exception as e:
             print(f"⚠️  Database initialization error: {e}")
-            print("This might be normal if tables already exist.")
+            import traceback
+            traceback.print_exc()
 
 def main():
-    print("Starting Flask app with local SQLite database...")
+    print("Starting Flask app with Railway cloud database...")
     
-    # Force development configuration for local testing
+    # Check if DATABASE_URL is available
+    database_url = os.environ.get('DATABASE_URL')
+    if not database_url:
+        print("❌ ERROR: DATABASE_URL not found!")
+        print("Please make sure your .env file contains:")
+        print("DATABASE_URL=postgresql://your-railway-database-url")
+        print("\nYou can find this URL in your Railway project dashboard.")
+        return
+    
+    # Show database info (hide credentials)
+    if '@' in database_url:
+        db_info = database_url.split('@')[1] if '@' in database_url else 'unknown'
+        print(f"✓ Connected to Railway PostgreSQL: {db_info}")
+    
+    # Create app with development config (but using cloud database)
     app = create_app('development')
-    
-    # Check database configuration
-    print("✓ Using SQLite database for local development")
     
     # Initialize database
     initialize_database(app)
@@ -59,7 +74,12 @@ def main():
     port = int(os.environ.get('PORT', 5000))
     host = os.environ.get('HOST', '127.0.0.1')
     
-    print(f"App running at http://{host}:{port}")
+    print(f"\n🚀 App running at http://{host}:{port}")
+    print("📊 Dashboard: http://127.0.0.1:5000/")
+    print("🏨 Rooms: http://127.0.0.1:5000/rooms")
+    print("📋 Tasks: http://127.0.0.1:5000/tasks")
+    print("\nUsing Railway cloud database for all operations.")
+    
     app.run(host=host, port=port, debug=True)
 
 if __name__ == '__main__':
