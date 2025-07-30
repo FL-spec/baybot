@@ -58,13 +58,14 @@
                         </td>
                         <td class="actions-cell">
                             <div class="actions-group">
-                                <form method="POST" action="{{ url_for('main.update_room_availability', room_id=room.id) }}" class="status-form">
-                                    <select name="status" onchange="this.form.submit()" class="status-select">
+                                <form method="POST" action="{{ url_for('main.update_room_availability', room_id=room.id) }}" class="status-form" onsubmit="return validateStatusChange(this)">
+                                    <select name="status" onchange="handleStatusChange(this)" class="status-select" data-current-status="{{ room.status }}" data-current-guest="{{ room.occupied_by or '' }}">
                                         <option value="Available" {{ 'selected' if room.status == 'Available' else '' }}>Available</option>
                                         <option value="Occupied" {{ 'selected' if room.status == 'Occupied' else '' }}>Occupied</option>
                                         <option value="Maintenance" {{ 'selected' if room.status == 'Maintenance' else '' }}>Maintenance</option>
                                         <option value="Cleaning" {{ 'selected' if room.status == 'Cleaning' else '' }}>Cleaning</option>
                                     </select>
+                                    <input type="hidden" name="occupied_by" class="guest-input" value="{{ room.occupied_by or '' }}">
                                 </form>
                                 <a href="{{ url_for('main.delete_room', room_id=room.id) }}" 
                                    class="button button-danger button-small" 
@@ -91,4 +92,46 @@
         </table>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleStatusChange(selectElement) {
+    const newStatus = selectElement.value;
+    const currentGuest = selectElement.dataset.currentGuest;
+    const guestInput = selectElement.parentElement.querySelector('.guest-input');
+    
+    if (newStatus === 'Occupied') {
+        const guestName = prompt('Enter guest name for this room:', currentGuest || '');
+        if (guestName === null) {
+            // User cancelled, revert to original status
+            selectElement.value = selectElement.dataset.currentStatus;
+            return;
+        }
+        if (!guestName.trim()) {
+            alert('Guest name is required when setting room status to "Occupied"');
+            selectElement.value = selectElement.dataset.currentStatus;
+            return;
+        }
+        guestInput.value = guestName.trim();
+    } else {
+        guestInput.value = '';
+    }
+    
+    // Submit the form
+    selectElement.form.submit();
+}
+
+function validateStatusChange(form) {
+    const status = form.querySelector('select[name="status"]').value;
+    const guestName = form.querySelector('input[name="occupied_by"]').value;
+    
+    if (status === 'Occupied' && !guestName.trim()) {
+        alert('Guest name is required when room status is "Occupied"');
+        return false;
+    }
+    
+    return true;
+}
+</script>
 {% endblock %}

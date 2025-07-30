@@ -47,10 +47,17 @@
         </div>
         
         <div id="occupiedFields" class="form-group hidden">
-            <label for="occupied_by">Guest Name:</label>
-            <input type="text" id="occupied_by" name="occupied_by" 
-                   placeholder="Enter guest name if room is occupied">
-            <small class="form-help">Only required if status is "Occupied"</small>
+            <label for="occupied_by">Guest Name: <span class="required">*</span></label>
+            <input type="text" 
+                   id="occupied_by" 
+                   name="occupied_by" 
+                   maxlength="100"
+                   placeholder="👤 Enter guest name (required for occupied rooms)"
+                   pattern="[A-Za-z\s\-\.']+"
+                   title="Please enter a valid name (letters, spaces, hyphens, apostrophes, and periods only)">
+            <small class="form-help">
+                <strong>Required when status is "Occupied"</strong> - Enter the guest's full name
+            </small>
         </div>
         
         <div class="form-actions">
@@ -69,14 +76,17 @@
 document.addEventListener('DOMContentLoaded', function() {
     const statusSelect = document.getElementById('status');
     const occupiedFields = document.getElementById('occupiedFields');
+    const occupiedByInput = document.getElementById('occupied_by');
     
     function toggleOccupiedFields() {
         if (statusSelect.value === 'Occupied') {
             occupiedFields.classList.remove('hidden');
-            document.getElementById('occupied_by').setAttribute('required', 'required');
+            occupiedByInput.setAttribute('required', 'required');
+            occupiedByInput.focus(); // Auto-focus for better UX
         } else {
             occupiedFields.classList.add('hidden');
-            document.getElementById('occupied_by').removeAttribute('required');
+            occupiedByInput.removeAttribute('required');
+            occupiedByInput.value = ''; // Clear the field when not occupied
         }
     }
     
@@ -85,6 +95,16 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Event listener
     statusSelect.addEventListener('change', toggleOccupiedFields);
+    
+    // Form validation
+    const form = document.querySelector('.create-room-form');
+    form.addEventListener('submit', function(e) {
+        if (statusSelect.value === 'Occupied' && !occupiedByInput.value.trim()) {
+            e.preventDefault();
+            alert('Guest name is required when room status is "Occupied"');
+            occupiedByInput.focus();
+        }
+    });
 });
 </script>
 {% endblock %}

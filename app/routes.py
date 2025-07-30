@@ -224,48 +224,54 @@ def rooms_info():
     rooms = Room.query.all()
     return render_template('rooms.html', rooms=rooms)
 
-@main.route('/rooms/create', methods=['GET', 'POST'])
+@main.route('/create_room', methods=['GET', 'POST'])
 def create_room():
     from app.models import Room
     
     if request.method == 'POST':
-        room_number = request.form.get('room_number')
+        room_number = request.form.get('room_number', '').strip()
         status = request.form.get('status', 'Available')
+        occupied_by = request.form.get('occupied_by', '').strip()
         
-        # Validation using model methods
-        if not Room.is_valid_room_number(room_number):
-            flash('Invalid room number! Must contain only letters, numbers, hyphens, and underscores (max 10 characters)', 'error')
-            return redirect(url_for('main.create_room'))
+        # Validation
+        if not room_number:
+            flash('Room number is required!', 'error')
+            return render_template('create_room.html')
+            
+        if Room.room_exists(room_number):
+            flash(f'Room {room_number} already exists!', 'error')
+            return render_template('create_room.html')
         
-        # Only strip if room_number is not None (already validated above)
-        room_number_clean = room_number.strip() if room_number else ''
-        
-        # Check if room already exists
-        if Room.room_exists(room_number_clean):
-            flash('Room number already exists!', 'error')
-            return redirect(url_for('main.create_room'))
-        
-        # Validate status
-        valid_statuses = ['Available', 'Occupied', 'Maintenance', 'Cleaning']
-        if status not in valid_statuses:
-            flash('Invalid room status!', 'error')
-            return redirect(url_for('main.create_room'))
+        # Validate occupied status requirements
+        if status == 'Occupied':
+            if not occupied_by:
+                flash('Guest name is required when room status is "Occupied"!', 'error')
+                return render_template('create_room.html')
+            occupied = True
+        else:
+            occupied = False
+            occupied_by = None
         
         try:
             new_room = Room(
-                number=room_number_clean,
+                number=room_number,
                 status=status,
-                occupied=status == 'Occupied'
+                occupied=occupied,
+                occupied_by=occupied_by
             )
             db.session.add(new_room)
             db.session.commit()
-            flash('Room created successfully!', 'success')
+            
+            if occupied_by:
+                flash(f'Room {room_number} created successfully and assigned to {occupied_by}!', 'success')
+            else:
+                flash(f'Room {room_number} created successfully!', 'success')
+            
+            return redirect(url_for('main.rooms_info'))
+            
         except Exception as e:
             db.session.rollback()
             flash(f'Error creating room: {str(e)}', 'error')
-            return redirect(url_for('main.create_room'))
-        
-        return redirect(url_for('main.rooms_info'))
     
     return render_template('create_room.html')
 
@@ -275,37 +281,60 @@ def update_room_availability(room_id):
     
     room = Room.query.get_or_404(room_id)
     new_status = request.form.get('status')
-    occupied = request.form.get('occupied') == 'true'
-    occupied_by = request.form.get('occupied_by')
+    occupied_by = request.form.get('occupied_by', '').strip()
     
-    # Validation: Check if status is valid
-    valid_statuses = ['Available', 'Occupied', 'Maintenance', 'Cleaning']
-    if new_status not in valid_statuses:
-        flash('Invalid room status!', 'error')
+    if not new_status:
+        flash('Status is required!', 'error')
         return redirect(url_for('main.rooms_info'))
     
-    # Validation: If room has pending tasks, warn before changing to certain statuses
-    try:
-        pending_tasks = Task.query.filter_by(room_number=room.number, status='Pending').count()
-        if pending_tasks > 0 and new_status in ['Available', 'Occupied']:
-            flash(f'Warning: Room {room.number} has {pending_tasks} pending tasks!', 'warning')
-    except Exception as e:
-        flash(f'Warning: Could not check pending tasks: {str(e)}', 'warning')
-    
-    # Business logic: Auto-set occupied based on status
+    # Validate occupied status requirements
     if new_status == 'Occupied':
+        if not occupied_by:
+            flash('Guest name is required when room status is "Occupied"!', 'error')
+            return redirect(url_for('main.rooms_info'))
         occupied = True
     elif new_status in ['Available', 'Maintenance', 'Cleaning']:
         occupied = False
         occupied_by = None
+    else:
+        occupied = room.occupied  # Keep current occupied status for other statuses
+    
+    # Check for pending tasks when changing to maintenance
+    if new_status == 'Maintenance':
+        try:
+            pending_tasks = Task.query.filter(
+                Task.room_number == room.number,
+                Task.status.in_(['Pending', 'In Progress'])
+            ).count()
+            
+            if pending_tasks > 0:
+                flash(f'Warning: Room {room.number} has {pending_tasks} pending task(s). Consider completing them first.', 'warning')
+        except Exception as e:
+            flash(f'Warning: Could not check pending tasks: {str(e)}', 'warning')
     
     try:
+        old_status = room.status
+        old_guest = room.occupied_by
+        
         room.status = new_status
         room.occupied = occupied
-        room.occupied_by = occupied_by.strip() if occupied_by and occupied_by.strip() else None
+        room.occupied_by = occupied_by
         
         db.session.commit()
-        flash('Room updated successfully!', 'success')
+        
+        # Provide detailed feedback
+        if new_status == 'Occupied' and occupied_by:
+            if old_status != 'Occupied':
+                flash(f'Room {room.number} is now occupied by {occupied_by}!', 'success')
+            elif old_guest != occupied_by:
+                flash(f'Room {room.number} guest updated from {old_guest or "Unknown"} to {occupied_by}!', 'success')
+            else:
+                flash(f'Room {room.number} status updated successfully!', 'success')
+        elif old_status == 'Occupied' and new_status != 'Occupied':
+            flash(f'Room {room.number} is now {new_status.lower()} (guest {old_guest} checked out)!', 'success')
+        else:
+            flash(f'Room {room.number} status updated to {new_status}!', 'success')
+            
     except Exception as e:
         db.session.rollback()
         flash(f'Error updating room: {str(e)}', 'error')
