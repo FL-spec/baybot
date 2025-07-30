@@ -40,20 +40,19 @@ def initialize_database(app):
             # Create default rooms if they don't exist
             if Room.query.count() == 0:
                 print("Creating default rooms...")
-                default_rooms = [
-                    Room(number="101", status="Available"),
-                    Room(number="102", status="Available"),
-                    Room(number="201", status="Available"),
-                    Room(number="202", status="Available"),
-                    Room(number="301", status="Available"),
-                    Room(number="302", status="Available"),
-                ]
+                room_numbers = ["101", "102", "201", "202", "301", "302"]
                 
-                for room in default_rooms:
+                for room_num in room_numbers:
+                    room = Room(
+                        number=room_num,
+                        occupied=False,
+                        occupied_by=None,
+                        status="Available"
+                    )
                     db.session.add(room)
                 
                 db.session.commit()
-                print(f"Created {len(default_rooms)} default rooms")
+                print(f"Created {len(room_numbers)} default rooms")
             else:
                 print(f"Database already contains {Room.query.count()} rooms")
                 

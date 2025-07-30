@@ -37,9 +37,9 @@ def create_app(config_name=None):
         with app.app_context():
             from .models import Task, Room
             try:
-                db.create_all()
-                print("Development database tables created!")
+                # Don't create tables here if using migrations
+                print("Development mode - using migrations for database setup")
             except Exception as e:
-                print(f"Failed to create development tables: {e}")
+                print(f"Error in development setup: {e}")
 
     return app

@@ -1,7 +1,27 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from app import db
 
 main = Blueprint('main', __name__)
+
+@main.route('/health')
+def health_check():
+    """Health check endpoint for Railway."""
+    try:
+        # Test database connection
+        from app.models import Room
+        Room.query.first()
+        return jsonify({
+            'status': 'healthy',
+            'service': 'hotel-manager-dashboard',
+            'database': 'connected'
+        }), 200
+    except Exception as e:
+        return jsonify({
+            'status': 'unhealthy',
+            'service': 'hotel-manager-dashboard',
+            'database': 'disconnected',
+            'error': str(e)
+        }), 503
 
 @main.route('/')
 def dashboard():
