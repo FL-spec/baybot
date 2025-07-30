@@ -66,7 +66,11 @@
                 <td>{{ task.description }}</td>
                 <td>{{ task.room_number }}</td>
                 <td>{{ task.assigned_to or 'Unassigned' }}</td>
-                <td>{{ task.status }}</td>
+                <td>
+                    <span class="status-badge status-{{ task.status.lower().replace(' ', '-') }}">
+                        {{ task.status }}
+                    </span>
+                </td>
             </tr>
             {% endfor %}
         </tbody>

@@ -6,7 +6,11 @@
 <div class="container">
     <h2>Room Occupancy and Status</h2>
     
-    <a href="{{ url_for('main.create_room') }}" class="button">Create New Room</a>
+    <div class="page-header">
+        <a href="{{ url_for('main.create_room') }}" class="button button-primary">
+            <span>➕</span> Create New Room
+        </a>
+    </div>
     
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -17,40 +21,74 @@
         {% endif %}
     {% endwith %}
     
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Room Number</th>
-                <th>Status</th>
-                <th>Occupied By</th>
-                <th>Occupied</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for room in rooms %}
-            <tr>
-                <td>{{ room.number }}</td>
-                <td>{{ room.status }}</td>
-                <td>{{ room.occupied_by if room.occupied_by else 'N/A' }}</td>
-                <td>{{ 'Yes' if room.occupied else 'No' }}</td>
-                <td>
-                    <form method="POST" action="{{ url_for('main.update_room_availability', room_id=room.id) }}" style="display: inline;">
-                        <select name="status" onchange="this.form.submit()">
-                            <option value="Available" {{ 'selected' if room.status == 'Available' else '' }}>Available</option>
-                            <option value="Occupied" {{ 'selected' if room.status == 'Occupied' else '' }}>Occupied</option>
-                            <option value="Maintenance" {{ 'selected' if room.status == 'Maintenance' else '' }}>Maintenance</option>
-                            <option value="Cleaning" {{ 'selected' if room.status == 'Cleaning' else '' }}>Cleaning</option>
-                        </select>
-                    </form>
-                    <a href="{{ url_for('main.delete_room', room_id=room.id) }}" 
-                       class="button button-danger" 
-                       onclick="return confirm('Are you sure you want to delete room {{ room.number }}? This action cannot be undone.')"
-                       style="margin-left: 10px;">Delete</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Room Number</th>
+                    <th>Status</th>
+                    <th>Occupied By</th>
+                    <th>Occupied</th>
+                    <th class="actions-header">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if rooms %}
+                    {% for room in rooms %}
+                    <tr class="room-row room-status-{{ room.status.lower().replace(' ', '-') }}">
+                        <td class="room-number">
+                            <strong>{{ room.number }}</strong>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ room.status.lower().replace(' ', '-') }}">
+                                {{ room.status }}
+                            </span>
+                        </td>
+                        <td class="guest-info">
+                            {% if room.occupied_by %}
+                                <span class="guest-name">{{ room.occupied_by }}</span>
+                            {% else %}
+                                <span class="no-guest">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="occupancy-indicator {{ 'occupied' if room.occupied else 'vacant' }}">
+                                {{ 'Yes' if room.occupied else 'No' }}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <div class="actions-group">
+                                <form method="POST" action="{{ url_for('main.update_room_availability', room_id=room.id) }}" class="status-form">
+                                    <select name="status" onchange="this.form.submit()" class="status-select">
+                                        <option value="Available" {{ 'selected' if room.status == 'Available' else '' }}>Available</option>
+                                        <option value="Occupied" {{ 'selected' if room.status == 'Occupied' else '' }}>Occupied</option>
+                                        <option value="Maintenance" {{ 'selected' if room.status == 'Maintenance' else '' }}>Maintenance</option>
+                                        <option value="Cleaning" {{ 'selected' if room.status == 'Cleaning' else '' }}>Cleaning</option>
+                                    </select>
+                                </form>
+                                <a href="{{ url_for('main.delete_room', room_id=room.id) }}" 
+                                   class="button button-danger button-small" 
+                                   onclick="return confirm('Are you sure you want to delete room {{ room.number }}? This action cannot be undone.')"
+                                   title="Delete room">
+                                   <span>🗑️</span> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="no-data">
+                            <div class="empty-state">
+                                <span class="empty-icon">🏨</span>
+                                <p>No rooms found</p>
+                                <a href="{{ url_for('main.create_room') }}" class="button button-primary">Create your first room</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
