@@ -1,0 +1,41 @@
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+import os
+
+db = SQLAlchemy()
+migrate = Migrate()
+
+def create_app(config_name=None):
+    app = Flask(__name__, 
+                static_folder='../static',
+                template_folder='templates')
+    
+    # Determine configuration
+    if config_name is None:
+        if os.environ.get('RAILWAY_ENVIRONMENT_NAME'):
+            config_name = 'railway'
+        elif os.environ.get('FLASK_ENV') == 'production':
+            config_name = 'production'
+        else:
+            config_name = 'development'
+    
+    # Load configuration
+    from config import config
+    app.config.from_object(config[config_name])
+    
+    # Initialize extensions
+    db.init_app(app)
+    migrate.init_app(app, db)
+
+    # Register blueprint
+    from .routes import main
+    app.register_blueprint(main)
+
+    # Create tables only in development
+    if config_name == 'development':
+        with app.app_context():
+            from .models import Task, Room
+            db.create_all()
+
+    return app

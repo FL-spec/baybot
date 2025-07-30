@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Create Room{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Create New Room</h2>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST">
+        <div>
+            <label for="room_number">Room Number:</label>
+            <input type="text" id="room_number" name="room_number" required>
+        </div>
+        <div>
+            <label for="status">Status:</label>
+            <select id="status" name="status">
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Cleaning">Cleaning</option>
+            </select>
+        </div>
+        <button type="submit" class="button">Create Room</button>
+    </form>
+</div>
+{% endblock %}

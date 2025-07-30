@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Hotel Manager - Tasks{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Task Management</h2>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Task ID</th>
+                <th>Description</th>
+                <th>Room Number</th>
+                <th>Assigned Staff</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.id }}</td>
+                <td>{{ task.description }}</td>
+                <td>{{ task.room_number }}</td>
+                <td>{{ task.assigned_to or 'Unassigned' }}</td>
+                <td>{{ task.status }}</td>
+                <td>
+                    {% if task.status != 'Completed' %}
+                        <a href="{{ url_for('main.complete_task', task_id=task.id) }}" class="button">Complete</a>
+                    {% endif %}
+                    <a href="{{ url_for('main.delete_task', task_id=task.id) }}" class="button" onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <h3>Add New Task</h3>
+    <form method="POST">
+        <div>
+            <label for="description">Task Description:</label>
+            <input type="text" id="description" name="description" required>
+        </div>
+        <div>
+            <label for="room_number">Room Number:</label>
+            <input type="text" id="room_number" name="room_number" required>
+        </div>
+        <div>
+            <label for="assigned_to">Assigned Staff (Optional):</label>
+            <input type="text" id="assigned_to" name="assigned_to" placeholder="Leave empty for unassigned">
+        </div>
+        <button type="submit" class="button">Add Task</button>
+    </form>
+</div>
+{% endblock %}

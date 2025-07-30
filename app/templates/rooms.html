@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Room Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Room Occupancy and Status</h2>
+    
+    <a href="{{ url_for('main.create_room') }}" class="button">Create New Room</a>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Room Number</th>
+                <th>Status</th>
+                <th>Occupied By</th>
+                <th>Occupied</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for room in rooms %}
+            <tr>
+                <td>{{ room.number }}</td>
+                <td>{{ room.status }}</td>
+                <td>{{ room.occupied_by if room.occupied_by else 'N/A' }}</td>
+                <td>{{ 'Yes' if room.occupied else 'No' }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('main.update_room_availability', room_id=room.id) }}" style="display: inline;">
+                        <select name="status" onchange="this.form.submit()">
+                            <option value="Available" {{ 'selected' if room.status == 'Available' else '' }}>Available</option>
+                            <option value="Occupied" {{ 'selected' if room.status == 'Occupied' else '' }}>Occupied</option>
+                            <option value="Maintenance" {{ 'selected' if room.status == 'Maintenance' else '' }}>Maintenance</option>
+                            <option value="Cleaning" {{ 'selected' if room.status == 'Cleaning' else '' }}>Cleaning</option>
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
