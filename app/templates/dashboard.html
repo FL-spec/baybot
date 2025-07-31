@@ -65,36 +65,6 @@
                     </div>
                 </div>
             </div>
-            
-            <div class="chart-container">
-                <div class="chart-card">
-                    <h4>Task Status Distribution</h4>
-                    <div class="chart-wrapper">
-                        <canvas id="task-status-chart" data-stats="{{ stats|tojson }}"></canvas>
-                    </div>
-                    <div class="chart-legend">
-                        <div class="legend-item">
-                            <span class="legend-color" style="background-color: #ed8936;"></span>
-                            <span>Pending ({{ stats.pending_tasks or 0 }})</span>
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-color" style="background-color: #3182ce;"></span>
-                            <span>In Progress ({{ stats.in_progress_tasks or 0 }})</span>
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-color" style="background-color: #38a169;"></span>
-                            <span>Completed ({{ stats.completed_tasks or 0 }})</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="chart-card">
-                    <h4>Room Status Distribution</h4>
-                    <div class="chart-wrapper">
-                        <canvas id="room-status-chart" data-stats="{{ stats|tojson }}"></canvas>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
     

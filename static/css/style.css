@@ -325,53 +325,6 @@ h4 {
     background-clip: text;
 }
 
-/* Charts */
-.chart-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: var(--space-6);
-    margin-bottom: var(--space-12);
-}
-
-.chart-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-xl);
-    padding: var(--space-6);
-    box-shadow: var(--shadow-sm);
-    border: 0;
-}
-
-.chart-card h4 {
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-semibold);
-    color: var(--text-primary);
-    margin-bottom: var(--space-6);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.chart-wrapper {
-    position: relative;
-    height: 300px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--bg-subtle), var(--bg-muted));
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
-}
-
-.chart-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-    background: var(--bg-subtle);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-}
-
 /* Buttons */
 .button {
     display: inline-flex;
@@ -1247,9 +1200,6 @@ footer {
         padding: var(--space-6) var(--space-4);
     }
     
-    .chart-container {
-        grid-template-columns: 1fr;
-    }
 }
 
 @media (max-width: 768px) {
@@ -1311,10 +1261,6 @@ footer {
     
     .stat-value {
         font-size: var(--font-size-3xl);
-    }
-    
-    .chart-container {
-        margin-bottom: var(--space-8);
     }
     
     .table-container {
@@ -1557,7 +1503,6 @@ a[href*="delete_task"] span {
 }
 
 .stat-card,
-.chart-card,
 .table-container,
 .form-section {
     animation: fadeInUp 0.3s ease-out;
@@ -1573,16 +1518,6 @@ a[href*="delete_task"] span {
     font-size: 3rem;
     margin-bottom: var(--space-4);
     opacity: 0.3;
-}
-
-/* Improve chart legends */
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
-    font-weight: var(--font-medium);
 }
 
 .legend-color {

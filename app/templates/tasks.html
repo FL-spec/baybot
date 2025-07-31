@@ -49,7 +49,7 @@
                                 {% if task.status != 'Completed' %}
                                     <br>
                                     <a href="{{ url_for('main.unassign_task', task_id=task.id) }}" 
-                                       class="button-small button-warning"
+                                       class="button button-small button-secondary"
                                        onclick="return confirm('Are you sure you want to unassign this task?')"
                                        title="Unassign staff">🚫 Unassign</a>
                                 {% endif %}
