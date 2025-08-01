@@ -126,12 +126,10 @@
                             </span>
                         </td>
                         <td class="task-actions">
-                            {% if task.status != 'Completed' %}
-                            <a href="{{ url_for('main.complete_task', task_id=task.id) }}" 
-                               class="button button-small button-success data-action">
-                                Complete
+                            <a href="{{ url_for('main.manage_tasks') }}" 
+                               class="button button-small button-primary data-action">
+                                Go to Task
                             </a>
-                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
