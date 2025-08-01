@@ -14,17 +14,7 @@
         {% endif %}
     {% endwith %}
     
-    <form method="POST" class="create-room-form">
-        <div class="form-instructions">
-            <h4>Room Creation Guidelines</h4>
-            <ul>
-                <li>Room numbers must be unique across the hotel</li>
-                <li>Use only letters, numbers, hyphens and underscores</li>
-                <li>Maximum 10 characters for room numbers</li>
-                <li>Set initial status based on current room condition</li>
-            </ul>
-        </div>
-        
+    <form method="POST" class="create-room-form">        
         <div class="form-grid">
             <div class="form-group">
                 <label for="room_number">Room Number: <span class="required">*</span></label>
@@ -52,7 +42,7 @@
                    id="occupied_by" 
                    name="occupied_by" 
                    maxlength="100"
-                   placeholder="👤 Enter guest name (required for occupied rooms)"
+                   placeholder="Enter guest name (required for occupied rooms)"
                    pattern="[A-Za-z\s\-\.']+"
                    title="Please enter a valid name (letters, spaces, hyphens, apostrophes, and periods only)">
             <small class="form-help">
@@ -62,7 +52,7 @@
         
         <div class="form-actions">
             <button type="submit" class="button button-primary">
-                <i class="icon">✚</i> Create Room
+                Create Room
             </button>
             <a href="{{ url_for('main.rooms_info') }}" class="button button-secondary">
                 Cancel

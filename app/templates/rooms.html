@@ -8,7 +8,7 @@
     
     <div class="page-header">
         <a href="{{ url_for('main.create_room') }}" class="button button-primary">
-            <span>➕</span> Create New Room
+            Create New Room
         </a>
     </div>
     
@@ -71,7 +71,7 @@
                                    class="button button-danger button-small" 
                                    onclick="return confirm('Are you sure you want to delete room {{ room.number }}? This action cannot be undone.')"
                                    title="Delete room">
-                                   <span>🗑️</span> Delete
+                                   Delete
                                 </a>
                             </div>
                         </td>
@@ -81,7 +81,6 @@
                     <tr>
                         <td colspan="5" class="no-data">
                             <div class="empty-state">
-                                <span class="empty-icon">🏨</span>
                                 <p>No rooms found</p>
                                 <a href="{{ url_for('main.create_room') }}" class="button button-primary">Create your first room</a>
                             </div>

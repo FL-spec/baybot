@@ -11,7 +11,13 @@
 <body>
     <header>
         <div class="header-container">
-            <h1>Hotel Manager Dashboard</h1>
+            <div class="header-brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Hotel Manager Logo" class="header-logo">
+                <div class="brand-text">
+                    <h1>Hotel Manager</h1>
+                    <span class="brand-subtitle">Professional Dashboard</span>
+                </div>
+            </div>
             <nav>
                 <ul>
                     <li><a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' else '' }}">Dashboard</a></li>
@@ -32,11 +38,26 @@
     
     <footer>
         <div class="footer-container">
-            <p>&copy; 2025 Hotel Management System</p>
+            <div class="footer-brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Hotel Manager Logo" class="footer-logo">
+                <div class="footer-info">
+                    <h3>Hotel Manager</h3>
+                    <p>&copy; 2025 Professional Hotel Management System</p>
+                </div>
+            </div>
             <div class="footer-links">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Service</a>
-                <a href="#">Support</a>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('main.manage_tasks') }}">Tasks</a>
+                    <a href="{{ url_for('main.rooms_info') }}">Rooms</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <a href="#">Documentation</a>
+                    <a href="#">Contact Support</a>
+                    <a href="#">System Status</a>
+                </div>
             </div>
         </div>
     </footer>

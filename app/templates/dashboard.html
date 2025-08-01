@@ -3,9 +3,16 @@
 {% block title %}Hotel Manager - Dashboard{% endblock %}
 
 {% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Welcome to Hotel Manager</h1>
+            <p class="hero-subtitle">Streamline your hotel operations with our professional management system</p>
+        </div>
+    </div>
+</div>
+
 <div class="container">
-    <h2>Welcome to Hotel Manager Dashboard</h2>
-    
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -23,10 +30,10 @@
             </div>
             <div class="dashboard-actions">
                 <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary data-action">
-                    <i class="icon">✚</i> New Task
+                    New Task
                 </a>
                 <a href="{{ url_for('main.create_room') }}" class="button button-secondary data-action">
-                    <i class="icon">🏨</i> Add Room
+                    Add Room
                 </a>
             </div>
         </div>
@@ -34,34 +41,34 @@
         <div class="dashboard-stats">
             <div class="stats-cards">
                 <div class="stat-card stat-primary">
-                    <div class="stat-icon">🏨</div>
                     <div class="stat-info">
                         <h4>Total Rooms</h4>
                         <div class="stat-value">{{ stats.total_rooms or 0 }}</div>
+                        <div class="stat-label">Rooms in system</div>
                     </div>
                 </div>
                 
                 <div class="stat-card stat-danger">
-                    <div class="stat-icon">🔑</div>
                     <div class="stat-info">
                         <h4>Occupied</h4>
                         <div class="stat-value">{{ stats.occupied_rooms or 0 }}</div>
+                        <div class="stat-label">Currently occupied</div>
                     </div>
                 </div>
                 
                 <div class="stat-card stat-success">
-                    <div class="stat-icon">✓</div>
                     <div class="stat-info">
                         <h4>Available</h4>
                         <div class="stat-value">{{ stats.available_rooms or 0 }}</div>
+                        <div class="stat-label">Ready for guests</div>
                     </div>
                 </div>
                 
                 <div class="stat-card stat-warning">
-                    <div class="stat-icon">🔧</div>
                     <div class="stat-info">
                         <h4>Maintenance</h4>
                         <div class="stat-value">{{ stats.maintenance_rooms or 0 }}</div>
+                        <div class="stat-label">Under maintenance</div>
                     </div>
                 </div>
             </div>
@@ -70,13 +77,12 @@
     
     {% if alerts.rooms_with_pending_tasks %}
     <div class="alerts-section">
-        <h3>⚠️ Attention Required</h3>
+        <h3>Attention Required</h3>
         <div class="alert alert-warning">
             <h4>Rooms with Pending Tasks</h4>
             <div class="alert-items">
                 {% for item in alerts.rooms_with_pending_tasks %}
                 <div class="alert-item">
-                    <div class="alert-icon">⚠️</div>
                     <div class="alert-content">
                         <span class="room-number">Room {{ item.room.number }}</span> has 
                         <span class="pending-count">{{ item.pending_tasks }}</span> pending task(s)
@@ -134,7 +140,6 @@
                     <tr>
                         <td colspan="6" class="no-data">
                             <div class="empty-state">
-                                <div class="empty-icon">📋</div>
                                 <p>No tasks found</p>
                                 <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary">Create Task</a>
                             </div>
