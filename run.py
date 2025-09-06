@@ -5,6 +5,8 @@ Local development script with Railway cloud database
 import os
 from app import create_app, db
 from dotenv import load_dotenv
+import time
+from sqlalchemy.exc import OperationalError
 
 # Load environment variables
 load_dotenv()
@@ -12,40 +14,52 @@ load_dotenv()
 def initialize_database(app):
     """Initialize database tables if they don't exist."""
     with app.app_context():
-        try:
-            # Try to create all tables
-            db.create_all()
-            print("✓ Database tables verified/created")
-            
-            # Check if we have any sample data
-            from app.models import Room, Task
-            room_count = Room.query.count()
-            task_count = Task.query.count()
-            
-            print(f"Database status: {room_count} rooms, {task_count} tasks")
-            
-            # Create some sample rooms if none exist
-            if room_count == 0:
-                print("Creating sample rooms...")
-                sample_rooms = [
-                    Room(number="101", status="Available"),
-                    Room(number="102", status="Available"),
-                    Room(number="201", status="Available"),
-                    Room(number="202", status="Occupied", occupied=True, occupied_by="John Doe"),
-                    Room(number="301", status="Maintenance"),
-                    Room(number="302", status="Cleaning"),
-                ]
+        retries = 5
+        delay = 2
+        for i in range(retries):
+            try:
+                # Try to create all tables
+                db.create_all()
+                print("✓ Database tables verified/created")
                 
-                for room in sample_rooms:
-                    db.session.add(room)
+                # Check if we have any sample data
+                from app.models import Room, Task
+                room_count = Room.query.count()
+                task_count = Task.query.count()
                 
-                db.session.commit()
-                print(f"✓ Created {len(sample_rooms)} sample rooms")
+                print(f"Database status: {room_count} rooms, {task_count} tasks")
                 
-        except Exception as e:
-            print(f"⚠️  Database initialization error: {e}")
-            import traceback
-            traceback.print_exc()
+                # Create some sample rooms if none exist
+                if room_count == 0:
+                    print("Creating sample rooms...")
+                    sample_rooms = [
+                        Room(number="101", status="Available"),
+                        Room(number="102", status="Available"),
+                        Room(number="201", status="Available"),
+                        Room(number="202", status="Occupied", occupied=True, occupied_by="John Doe"),
+                        Room(number="301", status="Maintenance"),
+                        Room(number="302", status="Cleaning"),
+                    ]
+                    
+                    for room in sample_rooms:
+                        db.session.add(room)
+                    
+                    db.session.commit()
+                    print(f"✓ Created {len(sample_rooms)} sample rooms")
+                
+                return # Exit the function on success
+                   
+            except OperationalError as e:
+                if i < retries - 1:
+                    print(f"⚠️  Database connection failed. Retrying in {delay} seconds... ({i+1}/{retries})")
+                    time.sleep(delay)
+                else:
+                    print(f"⚠️  Database initialization error after {retries} retries: {e}")
+            except Exception as e:
+                print(f"⚠️  An unexpected database initialization error occurred: {e}")
+                import traceback
+                traceback.print_exc()
+                return # Exit on other errors
 
 def main():
     print("Starting Flask app with Railway cloud database...")
