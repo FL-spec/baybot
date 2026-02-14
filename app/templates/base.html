@@ -3,21 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Professional hotel management dashboard for efficient task and room management">
+    <meta name="description" content="Baybot — AI-powered hotel operations dashboard">
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <title>{% block title %}Hotel Manager Dashboard{% endblock %}</title>
+    <title>{% block title %}Baybot Dashboard{% endblock %}</title>
 </head>
 <body>
     <header>
         <div class="header-container">
-            <div class="header-brand">
-                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Hotel Manager Logo" class="header-logo">
-                <div class="brand-text">
-                    <h1>Hotel Manager</h1>
-                    <span class="brand-subtitle">Professional Dashboard</span>
-                </div>
-            </div>
+            <a href="{{ url_for('main.dashboard') }}" class="header-brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Baybot" class="header-logo">
+            </a>
             <nav>
                 <ul>
                     <li><a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' else '' }}">Dashboard</a></li>
@@ -27,11 +23,7 @@
             </nav>
         </div>
     </header>
-    
-    <div class="page-loader" id="pageLoader">
-        <div class="loader-spinner"></div>
-    </div>
-    
+
     <main>
         {% block content %}{% endblock %}
     </main>
@@ -39,24 +31,9 @@
     <footer>
         <div class="footer-container">
             <div class="footer-brand">
-                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Hotel Manager Logo" class="footer-logo">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Baybot" class="footer-logo">
                 <div class="footer-info">
-                    <h3>Hotel Manager</h3>
-                    <p>&copy; 2025 Professional Hotel Management System</p>
-                </div>
-            </div>
-            <div class="footer-links">
-                <div class="footer-section">
-                    <h4>Quick Links</h4>
-                    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-                    <a href="{{ url_for('main.manage_tasks') }}">Tasks</a>
-                    <a href="{{ url_for('main.rooms_info') }}">Rooms</a>
-                </div>
-                <div class="footer-section">
-                    <h4>Support</h4>
-                    <a href="#">Documentation</a>
-                    <a href="#">Contact Support</a>
-                    <a href="#">System Status</a>
+                    <p>This is a demo of Baybot.</p>
                 </div>
             </div>
         </div>

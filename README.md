@@ -53,18 +53,11 @@ hotel-manager-dashboard
    pip install -r requirements.txt
    ```
 
-4. Set up the database:
-   ```
-   flask db init
-   flask db migrate
-   flask db upgrade
-   ```
-
 ## Usage
 
 To run the application, execute the following command:
 ```
-python app.py
+python run.py
 ```
 
 Visit `http://127.0.0.1:5000` in your web browser to access the dashboard.

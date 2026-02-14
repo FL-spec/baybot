@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Hotel Manager - Dashboard{% endblock %}
+{% block title %}Baybot — Dashboard{% endblock %}
 
 {% block content %}
 <div class="container">
-    <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -12,97 +11,118 @@
             {% endfor %}
         {% endif %}
     {% endwith %}
-    
-    <h2>Dashboard Overview</h2>
-    <p class="dashboard-subtitle" style="margin-top: -1rem; margin-bottom: 2rem;">Current status of hotel rooms and tasks.</p>
 
-    <div class="dashboard-summary">
-        <div class="dashboard-stats">
-            <div class="stats-cards">
-                <div class="stat-card stat-primary">
-                    <div class="stat-info">
-                        <h4>Total Tasks</h4>
-                        <div class="stat-value">{{ stats.total_tasks or 0 }}</div>
-                        <div class="stat-label">Tasks in system</div>
+    <!-- Two-column layout -->
+    <div class="dash-grid-main">
+        <!-- Recent tasks -->
+        <div class="dash-panel">
+            <a href="{{ url_for('main.manage_tasks') }}" class="dash-panel-header dash-panel-link">
+                <h3>Recent Tasks</h3>
+                <span class="view-all">View all</span>
+            </a>
+            {% if tasks %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Room</th>
+                            <th>Staff</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks[:5] %}
+                        <tr class="dash-row-link" onclick="window.location='{{ url_for('main.manage_tasks') }}'">
+                            <td class="task-description">{{ task.description }}</td>
+                            <td>{{ task.room_number }}</td>
+                            <td>{{ task.assigned_to or '—' }}</td>
+                            <td>
+                                <span class="status-badge status-{{ task.status.lower().replace(' ', '-') }}">
+                                    {{ task.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="dash-empty">
+                <p>No tasks yet</p>
+                <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary button-small">Create Task</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Room status + alerts sidebar -->
+        <div class="dash-sidebar">
+            <!-- Room breakdown -->
+            <div class="dash-panel">
+                <a href="{{ url_for('main.rooms_info') }}" class="dash-panel-header dash-panel-link">
+                    <h3>Room Status</h3>
+                    <span class="view-all">View all</span>
+                </a>
+                <a href="{{ url_for('main.rooms_info') }}" class="dash-breakdown dash-breakdown-link">
+                    <div class="dash-breakdown-row">
+                        <span class="dash-breakdown-label">
+                            <span class="dash-dot dash-dot-green"></span>
+                            Available
+                        </span>
+                        <span class="dash-breakdown-value">{{ stats.available_rooms or 0 }}</span>
                     </div>
+                    <div class="dash-breakdown-row">
+                        <span class="dash-breakdown-label">
+                            <span class="dash-dot dash-dot-red"></span>
+                            Occupied
+                        </span>
+                        <span class="dash-breakdown-value">{{ stats.occupied_rooms or 0 }}</span>
+                    </div>
+                    <div class="dash-breakdown-row">
+                        <span class="dash-breakdown-label">
+                            <span class="dash-dot dash-dot-yellow"></span>
+                            Maintenance
+                        </span>
+                        <span class="dash-breakdown-value">{{ stats.maintenance_rooms or 0 }}</span>
+                    </div>
+                    <div class="dash-breakdown-row">
+                        <span class="dash-breakdown-label">
+                            <span class="dash-dot dash-dot-blue"></span>
+                            Cleaning
+                        </span>
+                        <span class="dash-breakdown-value">{{ stats.cleaning_rooms or 0 }}</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Alerts -->
+            {% if alerts and alerts.rooms_with_pending_tasks %}
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h3>Attention</h3>
                 </div>
-                
-                <div class="stat-card stat-warning">
-                    <div class="stat-info">
-                        <h4>Pending</h4>
-                        <div class="stat-value">{{ stats.pending_tasks or 0 }}</div>
-                        <div class="stat-label">Awaiting action</div>
-                    </div>
+                <div class="dash-alerts">
+                    {% for item in alerts.rooms_with_pending_tasks %}
+                    <a href="{{ url_for('main.manage_tasks') }}" class="dash-alert-item">
+                        <span class="dash-alert-room">Room {{ item.room.number }}</span>
+                        <span class="dash-alert-count">{{ item.pending_tasks }} pending</span>
+                    </a>
+                    {% endfor %}
                 </div>
-                
-                <div class="stat-card stat-info">
-                    <div class="stat-info">
-                        <h4>In Progress</h4>
-                        <div class="stat-value">{{ stats.in_progress_tasks or 0 }}</div>
-                        <div class="stat-label">Currently active</div>
-                    </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick actions -->
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h3>Quick Actions</h3>
                 </div>
-                
-                <div class="stat-card stat-success">
-                    <div class="stat-info">
-                        <h4>Completed</h4>
-                        <div class="stat-value">{{ stats.completed_tasks or 0 }}</div>
-                        <div class="stat-label">Finished tasks</div>
-                    </div>
+                <div class="dash-actions">
+                    <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary button-small">New Task</a>
+                    <a href="{{ url_for('main.create_room') }}" class="button button-secondary button-small">Add Room</a>
                 </div>
             </div>
         </div>
     </div>
-    
-    <div class="recent-activity">
-        <div class="section-header">
-            <h3>Recent Tasks</h3>
-            <a href="{{ url_for('main.manage_tasks') }}" class="view-all">View All Tasks</a>
-        </div>
-        
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Description</th>
-                        <th>Room</th>
-                        <th>Staff</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for task in tasks[:5] %}
-                    <tr class="task-row status-{{ task.status.lower().replace(' ', '-') }}">
-                        <td class="task-id">#{{ task.id }}</td>
-                        <td class="task-description">{{ task.description }}</td>
-                        <td class="task-room">{{ task.room_number }}</td>
-                        <td class="task-staff">{{ task.assigned_to or 'Unassigned' }}</td>
-                        <td>
-                            <span class="status-badge status-{{ task.status.lower().replace(' ', '-') }}">
-                                {{ task.status }}
-                            </span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    
-                    {% if not tasks %}
-                    <tr>
-                        <td colspan="5" class="no-data">
-                            <div class="empty-state">
-                                <p>No tasks found</p>
-                                <a href="{{ url_for('main.manage_tasks') }}" class="button button-primary">Create Task</a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endif %}
-                </tbody>
-            </table>
-        </div>
-    </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
 {% endblock %}
