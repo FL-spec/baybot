@@ -3,6 +3,77 @@ from app import db
 
 main = Blueprint('main', __name__)
 
+
+@main.route('/api/voice/tasks', methods=['POST'])
+def create_voice_task():
+    """Create a task from a voice/AI transcript pipeline.
+
+    Expected JSON body:
+      - description (string, required)
+      - room_number (string|number, required)
+      - assigned_to (string, optional)
+      - auto_create_room (bool, optional; default True)
+      - metadata (object, optional; accepted but currently not persisted)
+    """
+    from app.models import Task, Room
+
+    data = request.get_json(silent=True) or {}
+    description = (data.get('description') or '').strip()
+    room_number = str(data.get('room_number') or '').strip()
+    assigned_to = data.get('assigned_to')
+    auto_create_room = data.get('auto_create_room', True)
+
+    errors = []
+    if not description:
+        errors.append('Task description is required')
+    elif len(description) > 255:
+        errors.append('Task description is too long (max 255 characters)')
+
+    if not Room.is_valid_room_number(room_number):
+        errors.append('Valid room_number is required')
+
+    if assigned_to is not None:
+        assigned_to = str(assigned_to).strip() or None
+        if assigned_to and len(assigned_to) > 100:
+            errors.append('Staff member name is too long (max 100 characters)')
+
+    if errors:
+        return jsonify({'error': 'Validation failed', 'details': errors}), 400
+
+    try:
+        room = Room.query.filter_by(number=room_number).first()
+        if not room:
+            if not auto_create_room:
+                return jsonify({'error': f'Room {room_number} does not exist'}), 404
+
+            room = Room(number=room_number, status='Available', occupied=False)
+            db.session.add(room)
+            # Ensure the room exists for subsequent queries/constraints
+            db.session.flush()
+
+        if Task.has_duplicate_task(description, room_number):
+            return jsonify({'error': 'Duplicate task for room', 'code': 'duplicate_task'}), 409
+
+        new_task = Task(
+            description=description,
+            room_number=room_number,
+            assigned_to=assigned_to,
+        )
+
+        db.session.add(new_task)
+        db.session.commit()
+
+        return jsonify({
+            'success': True,
+            'task_id': new_task.id,
+            'room_number': new_task.room_number,
+            'status': new_task.status,
+            'created_at': new_task.created_at.isoformat(),
+        }), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create task', 'details': str(e)}), 500
+
 @main.route('/health')
 def health_check():
     """Health check endpoint for Railway."""
