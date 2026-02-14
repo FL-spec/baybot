@@ -20,7 +20,7 @@ def initialize_database(app):
             try:
                 # Try to create all tables
                 db.create_all()
-                print("✓ Database tables verified/created")
+                print("[OK] Database tables verified/created")
                 
                 # Check if we have any sample data
                 from app.models import Room, Task
@@ -45,18 +45,18 @@ def initialize_database(app):
                         db.session.add(room)
                     
                     db.session.commit()
-                    print(f"✓ Created {len(sample_rooms)} sample rooms")
+                    print(f"[OK] Created {len(sample_rooms)} sample rooms")
                 
                 return # Exit the function on success
                    
             except OperationalError as e:
                 if i < retries - 1:
-                    print(f"⚠️  Database connection failed. Retrying in {delay} seconds... ({i+1}/{retries})")
+                    print(f"[WARNING] Database connection failed. Retrying in {delay} seconds... ({i+1}/{retries})")
                     time.sleep(delay)
                 else:
-                    print(f"⚠️  Database initialization error after {retries} retries: {e}")
+                    print(f"[WARNING] Database initialization error after {retries} retries: {e}")
             except Exception as e:
-                print(f"⚠️  An unexpected database initialization error occurred: {e}")
+                print(f"[WARNING] An unexpected database initialization error occurred: {e}")
                 import traceback
                 traceback.print_exc()
                 return # Exit on other errors
@@ -67,16 +67,16 @@ def main():
     # Check if DATABASE_URL is available
     database_url = os.environ.get('DATABASE_URL')
     if not database_url:
-        print("❌ ERROR: DATABASE_URL not found!")
+        print("[ERROR] DATABASE_URL not found!")
         print("Please make sure your .env file contains:")
         print("DATABASE_URL=postgresql://your-railway-database-url")
         print("\nYou can find this URL in your Railway project dashboard.")
         return
-    
+
     # Show database info (hide credentials)
     if '@' in database_url:
         db_info = database_url.split('@')[1] if '@' in database_url else 'unknown'
-        print(f"✓ Connected to Railway PostgreSQL: {db_info}")
+        print(f"[OK] Connected to Railway PostgreSQL: {db_info}")
     
     # Create app with development config (but using cloud database)
     app = create_app('development')
@@ -87,11 +87,11 @@ def main():
     # Run the app
     port = int(os.environ.get('PORT', 5000))
     host = os.environ.get('HOST', '127.0.0.1')
-    
-    print(f"\n🚀 App running at http://{host}:{port}")
-    print("📊 Dashboard: http://127.0.0.1:5000/")
-    print("🏨 Rooms: http://127.0.0.1:5000/rooms")
-    print("📋 Tasks: http://127.0.0.1:5000/tasks")
+
+    print(f"\n[START] App running at http://{host}:{port}")
+    print("[DASHBOARD] Dashboard: http://127.0.0.1:5000/")
+    print("[ROOMS] Rooms: http://127.0.0.1:5000/rooms")
+    print("[TASKS] Tasks: http://127.0.0.1:5000/tasks")
     print("\nUsing Railway cloud database for all operations.")
     
     app.run(host=host, port=port, debug=True)
