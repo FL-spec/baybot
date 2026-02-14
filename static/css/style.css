@@ -1037,6 +1037,104 @@ a[href*="delete_task"]:hover {
     color: var(--success);
 }
 
+/* ── Page Title Row ───────────────────────────────── */
+
+.page-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-5);
+    gap: var(--space-4);
+}
+
+.page-title-row h2 {
+    padding-bottom: 0;
+    margin-bottom: var(--space-1);
+    border-bottom: none;
+}
+
+.page-summary {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.page-stats {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    flex-wrap: wrap;
+}
+
+.page-stat {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-medium);
+    padding: 3px var(--space-3);
+    border-radius: 9999px;
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+}
+
+.page-stat-green {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.page-stat-warn {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.page-stat-blue {
+    background: var(--info-light);
+    color: var(--info);
+}
+
+.page-stat-red {
+    background: var(--error-light);
+    color: var(--error);
+}
+
+/* ── Meta Badges ──────────────────────────────────── */
+
+.dash-header-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.dash-meta-badge {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-medium);
+    padding: 2px var(--space-2);
+    border-radius: 9999px;
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+}
+
+.dash-meta-badge-green {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.dash-meta-badge-warn {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+/* ── Text Utilities ───────────────────────────────── */
+
+.text-muted {
+    color: var(--text-tertiary);
+}
+
+.text-sm {
+    font-size: var(--font-size-xs);
+}
+
 /* ── Dashboard Layout ─────────────────────────────── */
 
 .dash-grid-main {

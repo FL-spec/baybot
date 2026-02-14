@@ -4,15 +4,28 @@
 
 {% block content %}
 <div class="container">
-    <h2>Room Occupancy and Status</h2>
-    
-    <div class="page-header">
+    <div class="page-title-row">
+        <div>
+            <h2>Rooms</h2>
+            {% if rooms %}
+            <div class="page-stats">
+                <span class="page-stat">{{ rooms|length }} total</span>
+                <span class="page-stat page-stat-red">{{ rooms|selectattr('occupied')|list|length }} occupied</span>
+                <span class="page-stat page-stat-green">{{ rooms|selectattr('status', 'equalto', 'Available')|list|length }} available</span>
+                {% if rooms|selectattr('status', 'equalto', 'Maintenance')|list|length %}
+                <span class="page-stat page-stat-warn">{{ rooms|selectattr('status', 'equalto', 'Maintenance')|list|length }} maintenance</span>
+                {% endif %}
+                {% if rooms|selectattr('status', 'equalto', 'Cleaning')|list|length %}
+                <span class="page-stat page-stat-blue">{{ rooms|selectattr('status', 'equalto', 'Cleaning')|list|length }} cleaning</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
         <a href="{{ url_for('main.create_room') }}" class="button button-primary">
-            Create New Room
+            Add Room
         </a>
     </div>
-    
-    <!-- Flash Messages -->
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -20,23 +33,23 @@
             {% endfor %}
         {% endif %}
     {% endwith %}
-    
+
     <div class="table-container">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Room Number</th>
+                    <th>Room</th>
                     <th>Status</th>
-                    <th>Occupied By</th>
-                    <th>Occupied</th>
+                    <th>Guest</th>
+                    <th>Active Tasks</th>
                     <th class="actions-header">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% if rooms %}
                     {% for room in rooms %}
-                    <tr class="room-row room-status-{{ room.status.lower().replace(' ', '-') }}">
-                        <td class="room-number">
+                    <tr>
+                        <td>
                             <strong>{{ room.number }}</strong>
                         </td>
                         <td>
@@ -44,7 +57,7 @@
                                 {{ room.status }}
                             </span>
                         </td>
-                        <td class="guest-info">
+                        <td>
                             {% if room.occupied_by %}
                                 <span class="guest-name">{{ room.occupied_by }}</span>
                             {% else %}
@@ -52,9 +65,12 @@
                             {% endif %}
                         </td>
                         <td>
-                            <span class="occupancy-indicator {{ 'occupied' if room.occupied else 'vacant' }}">
-                                {{ 'Yes' if room.occupied else 'No' }}
-                            </span>
+                            {% set active_tasks = room.tasks|selectattr('status', 'ne', 'Completed')|list|length %}
+                            {% if active_tasks > 0 %}
+                                <span class="dash-meta-badge dash-meta-badge-warn">{{ active_tasks }}</span>
+                            {% else %}
+                                <span class="text-muted">0</span>
+                            {% endif %}
                         </td>
                         <td class="actions-cell">
                             <div class="actions-group">
@@ -67,9 +83,9 @@
                                     </select>
                                     <input type="hidden" name="occupied_by" class="guest-input" value="{{ room.occupied_by or '' }}">
                                 </form>
-                                <a href="{{ url_for('main.delete_room', room_id=room.id) }}" 
-                                   class="button button-danger button-small" 
-                                   onclick="return confirm('Are you sure you want to delete room {{ room.number }}? This action cannot be undone.')"
+                                <a href="{{ url_for('main.delete_room', room_id=room.id) }}"
+                                   class="button button-danger button-small"
+                                   onclick="return confirm('Are you sure you want to delete room {{ room.number }}?')"
                                    title="Delete room">
                                    Delete
                                 </a>
@@ -81,7 +97,7 @@
                     <tr>
                         <td colspan="5" class="no-data">
                             <div class="empty-state">
-                                <p>No rooms found</p>
+                                <p>No rooms yet</p>
                                 <a href="{{ url_for('main.create_room') }}" class="button button-primary">Create your first room</a>
                             </div>
                         </td>
@@ -99,11 +115,10 @@ function handleStatusChange(selectElement) {
     const newStatus = selectElement.value;
     const currentGuest = selectElement.dataset.currentGuest;
     const guestInput = selectElement.parentElement.querySelector('.guest-input');
-    
+
     if (newStatus === 'Occupied') {
         const guestName = prompt('Enter guest name for this room:', currentGuest || '');
         if (guestName === null) {
-            // User cancelled, revert to original status
             selectElement.value = selectElement.dataset.currentStatus;
             return;
         }
@@ -116,20 +131,19 @@ function handleStatusChange(selectElement) {
     } else {
         guestInput.value = '';
     }
-    
-    // Submit the form
+
     selectElement.form.submit();
 }
 
 function validateStatusChange(form) {
     const status = form.querySelector('select[name="status"]').value;
     const guestName = form.querySelector('input[name="occupied_by"]').value;
-    
+
     if (status === 'Occupied' && !guestName.trim()) {
         alert('Guest name is required when room status is "Occupied"');
         return false;
     }
-    
+
     return true;
 }
 </script>

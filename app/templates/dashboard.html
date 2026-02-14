@@ -18,7 +18,13 @@
         <div class="dash-panel">
             <a href="{{ url_for('main.manage_tasks') }}" class="dash-panel-header dash-panel-link">
                 <h3>Recent Tasks</h3>
-                <span class="view-all">View all</span>
+                <div class="dash-header-meta">
+                    {% if stats.total_tasks %}
+                    <span class="dash-meta-badge">{{ stats.pending_tasks or 0 }} pending</span>
+                    <span class="dash-meta-badge dash-meta-badge-green">{{ stats.completed_tasks or 0 }} done</span>
+                    {% endif %}
+                    <span class="view-all">View all</span>
+                </div>
             </a>
             {% if tasks %}
             <div class="table-container">
@@ -29,6 +35,7 @@
                             <th>Room</th>
                             <th>Staff</th>
                             <th>Status</th>
+                            <th>Created</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -41,6 +48,9 @@
                                 <span class="status-badge status-{{ task.status.lower().replace(' ', '-') }}">
                                     {{ task.status }}
                                 </span>
+                            </td>
+                            <td class="text-muted text-sm">
+                                {% if task.created_at %}{{ task.created_at.strftime('%b %d, %H:%M') }}{% endif %}
                             </td>
                         </tr>
                         {% endfor %}
@@ -55,13 +65,18 @@
             {% endif %}
         </div>
 
-        <!-- Room status + alerts sidebar -->
+        <!-- Sidebar -->
         <div class="dash-sidebar">
             <!-- Room breakdown -->
             <div class="dash-panel">
                 <a href="{{ url_for('main.rooms_info') }}" class="dash-panel-header dash-panel-link">
-                    <h3>Room Status</h3>
-                    <span class="view-all">View all</span>
+                    <h3>Rooms</h3>
+                    <div class="dash-header-meta">
+                        {% if stats.total_rooms %}
+                        <span class="dash-meta-badge">{{ ((stats.occupied_rooms or 0) * 100 / (stats.total_rooms or 1))|int }}% occupied</span>
+                        {% endif %}
+                        <span class="view-all">View all</span>
+                    </div>
                 </a>
                 <a href="{{ url_for('main.rooms_info') }}" class="dash-breakdown dash-breakdown-link">
                     <div class="dash-breakdown-row">
@@ -100,6 +115,7 @@
             <div class="dash-panel">
                 <div class="dash-panel-header">
                     <h3>Attention</h3>
+                    <span class="dash-meta-badge dash-meta-badge-warn">{{ alerts.rooms_with_pending_tasks|length }}</span>
                 </div>
                 <div class="dash-alerts">
                     {% for item in alerts.rooms_with_pending_tasks %}

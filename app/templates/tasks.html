@@ -4,7 +4,19 @@
 
 {% block content %}
 <div class="container">
-    <h2>Task Management</h2>
+    <div class="page-title-row">
+        <div>
+            <h2>Tasks</h2>
+            {% if tasks %}
+            <div class="page-stats">
+                <span class="page-stat">{{ tasks|length }} total</span>
+                <span class="page-stat page-stat-warn">{{ tasks|selectattr('status', 'equalto', 'Pending')|list|length }} pending</span>
+                <span class="page-stat page-stat-blue">{{ tasks|selectattr('status', 'equalto', 'In Progress')|list|length }} in progress</span>
+                <span class="page-stat page-stat-green">{{ tasks|selectattr('status', 'equalto', 'Completed')|list|length }} completed</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
     
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
